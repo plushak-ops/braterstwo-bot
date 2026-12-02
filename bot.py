@@ -53,7 +53,8 @@ RE_GODZINY = re.compile(r"\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}")
 
 # ---------------------------------------------------------------- powiadomienia
 def powiadom(tytul: str, tresc: str, priorytet: str = "high", tagi: str = "dart") -> None:
-    print(f"[ntfy] {tytul}: {tresc}")
+    # repozytorium jest publiczne – w logach nie pokazujemy szczegółów terminów
+    print(f"[ntfy] wysłano: {tytul}")
     if not NTFY_TOPIC:
         return
     try:
@@ -69,7 +70,7 @@ def powiadom(tytul: str, tresc: str, priorytet: str = "high", tagi: str = "dart"
             timeout=20,
         )
     except requests.RequestException as e:
-        print(f"Nie udało się wysłać powiadomienia: {e}", file=sys.stderr)
+        print(f"Nie udało się wysłać powiadomienia ({type(e).__name__})", file=sys.stderr)
 
 
 # ---------------------------------------------------------------- logowanie
@@ -197,7 +198,7 @@ def zapisz_stan(stan: dict) -> None:
 
 def zglos_blad(stan: dict, komunikat: str) -> None:
     """Powiadamia o błędzie tylko raz (dopóki się nie zmieni), żeby nie spamować co 15 min."""
-    print(f"BŁĄD: {komunikat}", file=sys.stderr)
+    print("BŁĄD – szczegóły w powiadomieniu na telefonie", file=sys.stderr)
     if stan.get("ostatni_blad") != komunikat:
         powiadom("Bot Braterstwo – problem", komunikat, priorytet="default", tagi="warning")
         stan["ostatni_blad"] = komunikat
